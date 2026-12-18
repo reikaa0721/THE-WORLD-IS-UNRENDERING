@@ -1,7 +1,19 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>世界正在取消渲染 / THE WORLD IS UNRENDERING</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#040608;color:#eee;font:12px monospace;letter-spacing:2px}main{position:absolute;inset:0;margin:auto;width:min(100vw,177.778vh);height:min(100vh,56.25vw)}canvas{width:100%;position:absolute}button,select{font:inherit;color:inherit;background:#111b1f;border:1px solid #ffffff38;padding:9px;cursor:pointer}nav,aside{display:flex;align-items:center;gap:1vw;position:absolute;bottom:2%;left:3%;right:3%;transition:.4s}input{accent-color:#ffcb86;min-width:0;flex:1}aside{bottom:14%;background:#050b10de;padding:18px;flex-wrap:wrap}aside input{width:90px}#start{position:absolute;inset:0;background:linear-gradient(90deg,#05101aaa,transparent);padding:15% 9%;cursor:pointer}h1{font:300 4vw serif;letter-spacing:.7vw;margin:0}p{font-size:1.2vw;letter-spacing:.48vw;margin:2vw 0 4vw}[hidden]{display:none}@media(max-width:650px){button,select{padding:4px;font-size:10px}body{letter-spacing:0;font-size:10px}}
-</style><main><canvas id=c></canvas><canvas id=type></canvas><audio id=a src=score.m4a preload=auto></audio>
-<div id=start><h1>世界正在取消渲染</h1><p>THE WORLD IS UNRENDERING</p><button>▶　播放影片　 /　02′30″</button></div>
-<aside hidden id=panel></aside>
-<nav id=bar><button id=play>▶</button><span id=clock>00:00</span><input id=seek type=range max=150 step=.01 value=0><select id=res><option>540p</option><option selected>720p</option><option>1080p</option><option>2160p</option></select><button id=lab>解构</button><button id=full>⛶</button></nav></main><script type=module src=film.js></script>
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080c0f">
+<title>世界正在取消渲染 / THE WORLD IS UNRENDERING</title>
+<link rel=stylesheet href="style.css"><link rel=preload href="cover.jpg" as=image>
+</head><body class=home>
+<main><canvas id=c></canvas><canvas id=type></canvas><audio id=a src="score.m4a?v=2" preload=auto></audio></main>
+<div id=start>
+<section><div class=kicker>世界正在取消渲染</div>
+<h1>THE WORLD IS<br>UNRENDERING</h1>
+<div class=actions><button id=watch><i data-i=play></i>播放影片 <small>02:30</small></button><button id=explore><i data-i=box></i>交互解构</button></div></section>
+<footer><div class=caption>章节 <b>CHAPTERS</b></div><div id=chapters></div></footer></div>
+<header><button id=home aria-label=返回封面><svg viewBox="0 0 42 42" fill=currentColor><path d="M1 21 13 3h6L7 21l12 18h-6zm10 0L23 3h6L17 21l12 18h-6zm10 0L33 3h6L27 21l12 18h-6z"/></svg><span>UNRENDERING</span></button>
+<div><button id=sound aria-label=声音><i data-i=volume></i><span>声音开启</span></button><button id=full aria-label=全屏><i data-i=full></i></button></div></header>
+<aside hidden id=panel><div class=top><span>世界解构</span><button id=close aria-label=退出解构><i data-i=close></i></button></div><p>拖动画面改变视角</p></aside>
+<nav id=bar>
+<div class=row><span id=now>01　现实</span><span class=right><span id=clock>00:00</span> / 02:30</span></div>
+<input id=seek aria-label=时间线 type=range max=150 step=.01 value=0>
+<div class=row><button id=play aria-label=播放或暂停></button><button id=prev aria-label=上一章><i data-i=prev></i></button><button id=next aria-label=下一章><i data-i=next></i></button><button id=lab class=right>解构</button><select id=res aria-label=画质><option>360p</option><option>540p</option><option selected>720p</option><option>1080p</option><option>2160p</option></select></div></nav>
+<script type=module src=film.js></script></body></html>

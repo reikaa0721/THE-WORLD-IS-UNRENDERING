@@ -54,7 +54,7 @@ vec3 skyColor(vec3 rd,float time){
 export const post = `#version 300 es
 precision highp float;
 uniform sampler2D scene;
-uniform float t;
+uniform float t,transition,cover;
 in vec2 uv;
 out vec4 rgba;
 vec3 bright(vec2 p){
@@ -65,18 +65,40 @@ vec3 film(vec3 x){
     return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
 }
 void main(){
+    if(cover<.5&&(uv.y<.125||uv.y>.875)){rgba=vec4(0.,0.,0.,1.);return;}
     vec2 size=vec2(textureSize(scene,0));
     vec2 k=size.y/size;
     vec2 q=uv-.5;
     vec3 c=max(texture(scene,uv).rgb,vec3(0.));
-    if(t>25.&&t<35.){
-        float radius=.004*texture(scene,uv).a;
+    if((t>25.&&t<35.)||transition>0.){
+        float radius=.011*texture(scene,uv).a+.009*transition*transition;
         vec3 blur=c;
         for(int j=1;j<=12;j++){
             float a=float(j)*2.39996;
             blur+=texture(scene,uv+k*radius*sqrt(float(j)/12.)*vec2(cos(a),sin(a))).rgb;
         }
         c=blur/13.;
+    }
+    // Refraction through a suspended bead. Sample the current rendered scene.
+    if((t>25.&&t<36.)||(t>136.&&t<144.)){
+        float focus=smoothstep(25.,29.5,t)*(1.-smoothstep(32.,35.,t));
+        vec2 center=vec2(.59-.018*(t-28.),.51+.012*(t-29.)+.035*pow(max(t-32.,0.),2.));
+        if(t>136.){
+          focus=smoothstep(136.,138.,t)*(1.-smoothstep(140.,143.,t));
+          center=vec2(.54-.009*(t-138.),.22+.077*(t-136.)+.013*pow(t-138.,2.));
+        }
+        vec2 v=(uv-center)/k/vec2(.044,.053)/(.39+.61*focus);
+        float rr=dot(v,v);
+        if(rr<1.){
+          float z=sqrt(1.-rr);
+          vec3 n=vec3(v,z);
+          vec3 glass=texture(scene,clamp(.5-k*v*(.21+.17*z),.001,.999)).rgb;
+          glass*=.56+.54*z;
+          glass+=vec3(.95,.69,.41)*pow(1.-z,2.)*1.7;
+          glass+=vec3(2.,1.51,.87)*pow(max(0.,dot(n,normalize(vec3(-.46,.69,.62)))),93.);
+          glass+=vec3(.68,.88,1.)*smoothstep(.45,1.,-v.y)*z;
+          c=mix(c,glass,focus*(1.-smoothstep(.91,1.,rr)));
+        }
     }
     vec3 halo=vec3(0.);
     for(int i=0;i<4;i++){
@@ -85,9 +107,9 @@ void main(){
         halo+=bright(uv+a)+bright(uv-a)+bright(uv+b)+bright(uv-b);
         halo+=.9*(bright(uv+vec2(a.x*3.,0.))+bright(uv-vec2(a.x*3.,0.)));
     }
-    c+=.0068*halo;
+    c+=.009*halo;
     c*=1.-.45*smoothstep(.045,.545,dot(q,q));
-    c=film(c*.91);
+    c=film(c*.84);
     c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.06);
     c=max(c,vec3(0.));
     c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
