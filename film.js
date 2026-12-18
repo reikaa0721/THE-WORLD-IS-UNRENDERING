@@ -48,7 +48,7 @@ vec3 c=vec3(.002,.005,.009);
 if(L>.001)c=mix(c,skyColor(r,T),L);
 float d=length(q);
 c+=vec3(1.,.54,.22)*(.001/max(.0001,d)+4.*exp(-abs(q.y)*700.-abs(q.x)*11.))*smoothstep(124.7,125.5,t)*(1.-smoothstep(127.,131.,t));
-col=vec4(c,1.);}`)
+col=vec4(c,smoothstep(25.,29.,t)*(1.-smoothstep(32.,35.,t)));}`)
 const vs=head+`
 layout(location=0) in vec3 corner;layout(location=1) in vec3 norm;layout(location=2) in vec3 center;layout(location=3) in vec3 dims;layout(location=4) in vec3 info;
 out vec3 pos,N,bary,attr;out float dist,rnd;
@@ -56,6 +56,10 @@ uniform float mode,H;
 void main(){
  vec3 p=center+corner*dims*.5;
  if(info.z!=0.)p.z+=mod(center.z+T*info.z,682.)-center.z-510.;
+ if(info.z!=0.){
+ if(dims.y==.52&&corner.y>0.)p.xz-=corner.xz*vec2(.08,.40);
+ if(dims.y==.06)p.xz-=corner.xz*vec2(.08,.40);
+ }
  attr=info;N=norm;bary=vec3(gl_VertexID%3==0,gl_VertexID%3==1,gl_VertexID%3==2);
  float id=float(gl_InstanceID);
  rnd=hash(vec2(id,info.y));
@@ -86,8 +90,8 @@ out vec4 col;
 uniform float mode;
 void main(){
  vec3 gold=vec3(1.,.42,.11),ice=vec3(.46,.83,1.);
- if(mode==3.){vec2 v=gl_PointCoord-.5;float d=length(v);col=vec4(D*ice*(.065+1.3*exp(-dot(v+.14,v+.14)*95.)+.43*smoothstep(.3,.47,d))*step(d,.5),1.);return;}
- if(mode==2.){col=vec4(ice*.12*D,1.);return;}
+ if(mode==3.){vec2 v=gl_PointCoord-.5;float d=length(v);col=vec4(D*ice*(.065+1.3*exp(-dot(v+.14,v+.14)*95.)+.43*smoothstep(.3,.47,d))*step(d,.5),0.);return;}
+ if(mode==2.){col=vec4(ice*.12*D,0.);return;}
  if(mode==1.){vec2 q=gl_PointCoord-.5;col=vec4(mix(ice,gold,step(.55,rnd))*exp(-dot(q,q)*14.)*(.095+.41*P),1.);return;}
  vec3 r=normalize(pos-eye),sun=normalize(vec3(-.32,.14,-1.));
  float k=attr.x,s=attr.y;
@@ -106,6 +110,12 @@ void main(){
  c+=pane*step(.91,h)*gold*(.35+h)*step(.38,hash(vec2(floor(a.y),s)));
  }
  if(k==2.)c*=.11;
+ if(attr.z!=0.&&k==2.){
+ if(pos.y<.64){
+ 
+ c=vec3(.009,.012,.016);
+ }else c+=vec3(.08,.12,.16)*smoothstep(.99,1.44,pos.y);
+ }
  if(k==8.)c*=.2+s*s*2.;
  c*=ao;
  if(k>=3.&&k<=5.)c=k==3.?gold*4.:k==4.?vec3(6.,.06,.01):ice*6.;
@@ -136,7 +146,8 @@ void main(){
  vec3 base=mix(c,haze,fog)*L;
  float pulse=exp(-abs(pos.y-mod(t*23.,240.))*.33);
  vec3 mesh=(.006+.36*edge)*mix(ice,gold,step(.76,s))*(1.-fog*.86)*(1.+pulse*6.);
- col=vec4(mix(base,mesh*W,peel)+mesh*W*(1.-peel)*.33,1.);
+ float rack=smoothstep(25.,29.,t)*(1.-smoothstep(32.,35.,t));
+ col=vec4(mix(base,mesh*W,peel)+mesh*W*(1.-peel)*.33,rack*smoothstep(3.,28.,dist));
 }`)
 const finish=program(quad,post)
 const fb=g.createFramebuffer(),tex=g.createTexture(),dep=g.createRenderbuffer()
@@ -165,11 +176,23 @@ const shots=[
  [125,[-210,177,269,0,94,-171,.8],[0,206,167,0,94,-171,.8]],
  [135,[0,2,72,0,12,-150,.78],[0,1,25,0,19,-150,.84]],[150]]
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x)),unit=v=>v.map(x=>x/Math.hypot(...v))
-let lab=false,timer
+let lab=false,timer,yaw=0,pitch=0
+const surface=ctx.canvas
+surface.style.touchAction='none'
+surface.onpointerdown=e=>{if(lab)surface.setPointerCapture(e.pointerId)}
+surface.onpointermove=e=>{
+ if(!lab||!surface.hasPointerCapture(e.pointerId))return
+ yaw+=e.movementX*.005;pitch=Math.max(-.8,Math.min(.8,pitch+e.movementY*.003))
+ refresh()
+}
 const sliders=['材质','光照','网格','粒子'].map(n=>{let e=document.createElement('input');e.type='range';e.value=50;$('panel').append(n,e);e.oninput=refresh;return e})
 function render(t){
  let i=shots.findLastIndex(s=>s[0]<=Math.min(149.999,t)),[begin,A,Z]=shots[i],u=(t-begin)/(shots[i+1][0]-begin)
  let [x,y,z,X,Y,J,F]=A.map((v,j)=>v+(Z[j]-v)*u)
+ if(lab){
+ let dx=X-x,dz=J-z
+ X=x+dx*Math.cos(yaw)-dz*Math.sin(yaw);J=z+dx*Math.sin(yaw)+dz*Math.cos(yaw);Y+=pitch*Math.hypot(dx,dz)
+ }
  let f=unit([X-x,Y-y,J-z]),r=unit([-f[2],0,f[0]]),b=[-f[1]*r[2],f[0]*r[2]-f[2]*r[0],f[1]*r[0]]
  let S=(l,h)=>smooth((t-l)/(h-l))
  let M=1-S(44,69)+S(129,135),L=1-S(53,73)+S(128,135),W=S(43,54)-S(117,122)+S(126,130)-S(131,136),P=S(94,123)-S(126,134)
@@ -212,7 +235,7 @@ function render(t){
  ctx.restore()
  }
  ctx.globalAlpha=lab?0:Math.max(1-S(0,3),S(142,144),S(120,122)-S(124,125));ctx.fillRect(0,0,1920,1080)
- ctx.globalAlpha=S(143,145)-S(148,150);ctx.textAlign='center';ctx.fillStyle='#ece5d4';ctx.font='56px serif';ctx.letterSpacing=(16+2*(t-143))+'px';ctx.fillText('世界正在取消渲染',960,521);ctx.font='18px sans-serif';ctx.letterSpacing='10px';ctx.fillText('THE WORLD IS UNRENDERING',960,591);ctx.globalAlpha=1
+ ctx.globalAlpha=lab?0:S(143,145)-S(148,150);ctx.textAlign='center';ctx.fillStyle='#ece5d4';ctx.font='56px serif';ctx.letterSpacing=(16+2*(t-143))+'px';ctx.fillText('世界正在取消渲染',960,521);ctx.font='18px sans-serif';ctx.letterSpacing='10px';ctx.fillText('THE WORLD IS UNRENDERING',960,591);ctx.globalAlpha=1
 }
 window.frame=(t,h)=>{if(h&&h!=c.height)size(h);render(t);ctx.globalCompositeOperation='destination-over';ctx.drawImage(c,0,0,1920,1080);ctx.globalCompositeOperation='source-over';return ctx.canvas.toDataURL('image/jpeg',.94).split(',')[1]}
 function refresh(){render(a.currentTime);$('seek').value=a.currentTime;$('clock').textContent=new Date(a.currentTime*1000).toISOString().slice(14,19)}
@@ -223,7 +246,7 @@ $('start').onclick=$('play').onclick=toggle
 $('seek').oninput=e=>{$('start').hidden=true;a.currentTime=+e.target.value;refresh()}
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('res').onchange=()=>{size(parseInt($('res').value));refresh()}
-$('lab').onclick=()=>{a.pause();$('start').hidden=true;lab=!lab;$('panel').hidden=!lab;$('lab').textContent=lab?'影片':'解构';refresh()}
+$('lab').onclick=()=>{a.pause();$('start').hidden=true;lab=!lab;yaw=pitch=0;$('panel').hidden=!lab;$('lab').textContent=lab?'影片':'解构';refresh()}
 function wake(){clearTimeout(timer);$('bar').style.opacity=1;if(!a.paused&&!lab)timer=setTimeout(()=>$('bar').style.opacity=0,2200)}
 onpointermove=onpointerdown=wake
 size(720);render(6)

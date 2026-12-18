@@ -5,7 +5,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
  p=b.new_page();p.on('pageerror',lambda e:print(e,flush=True));p.goto('http://localhost:8000')
  if fps:
-  out=subprocess.Popen(['ffmpeg','-loglevel','info','-y','-f','image2pipe','-vcodec','mjpeg','-framerate',str(fps),'-i','pipe:0','-i','score.m4a','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart','film.mp4'],stdin=subprocess.PIPE)
+  out=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','image2pipe','-vcodec','mjpeg','-framerate',str(fps),'-i','pipe:0','-i','score.m4a','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart','film.mp4'],stdin=subprocess.PIPE)
  start=time.time()
  for i in range(150*fps if fps else len(sys.argv)-3):
   t=i/fps if fps else float(sys.argv[i+3])

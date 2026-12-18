@@ -69,6 +69,15 @@ void main(){
     vec2 k=size.y/size;
     vec2 q=uv-.5;
     vec3 c=max(texture(scene,uv).rgb,vec3(0.));
+    if(t>25.&&t<35.){
+        float radius=.004*texture(scene,uv).a;
+        vec3 blur=c;
+        for(int j=1;j<=12;j++){
+            float a=float(j)*2.39996;
+            blur+=texture(scene,uv+k*radius*sqrt(float(j)/12.)*vec2(cos(a),sin(a))).rgb;
+        }
+        c=blur/13.;
+    }
     vec3 halo=vec3(0.);
     for(int i=0;i<4;i++){
         float r=.0025*exp2(float(i)*1.28);
