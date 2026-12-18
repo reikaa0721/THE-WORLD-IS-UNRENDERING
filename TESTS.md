@@ -38,3 +38,5 @@
 - Vercel Hobby 生产环境所有网页、模块、音频、封面、字体及许可证均与本地逐字节一致。vercel.json 为部署配置，不作为公开资源。
 
 旧版 MP4 供前后对照。网页版采用修订后的实时渲染和新音轨。本次没有重新导出整部长片。
+
+[新版第 23–31 秒审片段](https://raw.githubusercontent.com/reikaa0721/THE-WORLD-IS-UNRENDERING/review/rain.mp4) 为 640×360，12 fps，96 帧，含 AAC 尾帧的容器时长 8.022 秒。用 get_metadata 与 video_view 对本地成片联合抽查，片段第 2 秒低音进入，近车减速，约第 5 秒背景虚化，第 6 秒钟声与悬雨特写重合。
